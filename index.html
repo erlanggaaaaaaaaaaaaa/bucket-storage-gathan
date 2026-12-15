@@ -270,7 +270,7 @@
   <script>
     (function () {
       const $ = (id) => document.getElementById(id);
-      const META_KEY = 'bucket_storage_meta_v1';
+      const META_KEY = 'bucket_storage_meta_v2';
       const SESSION_KEY = 'bucket_storage_logged_in_v1';
       const ALLOWED_EXT = ['pdf', 'docx', 'xlsx', 'jpg', 'jpeg'];
 
@@ -320,8 +320,75 @@
         syncAuthView();
       };
 
+      function createSampleBlob(name, type) {
+        const content = `Simulasi Bucket Storage\nNama File: ${name}\nTanggal: 15 Desember 2026\nStatus: Valid untuk pengujian UAS`;
+        return new Blob([content], { type: type || 'application/octet-stream' });
+      }
+
       function defaultMeta() {
-        return { buckets: [], folders: [], filesMeta: [] };
+        const now = '2026-12-15T16:00:00.000Z';
+        const buckets = [
+          { id: 'b_akademik', name: 'bucket-akademik', createdAt: now },
+          { id: 'b_dosen', name: 'bucket-dosen', createdAt: now },
+          { id: 'b_materi', name: 'bucket-materi', createdAt: now },
+          { id: 'b_administrasi', name: 'bucket-administrasi', createdAt: now },
+          { id: 'b_arsip', name: 'bucket-arsip', createdAt: now },
+        ];
+
+        const folders = [
+          { id: 'f_ak_1', bucketId: 'b_akademik', parentId: null, name: 'Data_Mahasiswa', createdAt: now },
+          { id: 'f_ak_2', bucketId: 'b_akademik', parentId: null, name: 'Data Nilai', createdAt: now },
+          { id: 'f_ak_3', bucketId: 'b_akademik', parentId: null, name: 'Kartu_Rencana_Studi', createdAt: now },
+          { id: 'f_ak_4', bucketId: 'b_akademik', parentId: null, name: 'Transkrip_Nilai', createdAt: now },
+
+          { id: 'f_ds_1', bucketId: 'b_dosen', parentId: null, name: 'Data_Dosen', createdAt: now },
+          { id: 'f_ds_2', bucketId: 'b_dosen', parentId: null, name: 'RPS', createdAt: now },
+          { id: 'f_ds_3', bucketId: 'b_dosen', parentId: null, name: 'Materi_Pengajaran', createdAt: now },
+
+          { id: 'f_mt_1', bucketId: 'b_materi', parentId: null, name: 'Modul_Kuliah', createdAt: now },
+          { id: 'f_mt_2', bucketId: 'b_materi', parentId: null, name: 'Latihan_Soal', createdAt: now },
+          { id: 'f_mt_3', bucketId: 'b_materi', parentId: null, name: 'Diagram_Sistem', createdAt: now },
+
+          { id: 'f_ad_1', bucketId: 'b_administrasi', parentId: null, name: 'Surat_Tugas', createdAt: now },
+          { id: 'f_ad_2', bucketId: 'b_administrasi', parentId: null, name: 'Jadwal_Kuliah', createdAt: now },
+          { id: 'f_ad_3', bucketId: 'b_administrasi', parentId: null, name: 'Berita_Acara', createdAt: now },
+
+          { id: 'f_ar_1', bucketId: 'b_arsip', parentId: null, name: 'Arsip_Skripsi', createdAt: now },
+          { id: 'f_ar_2', bucketId: 'b_arsip', parentId: null, name: 'Arsip_Nilai', createdAt: now },
+          { id: 'f_ar_3', bucketId: 'b_arsip', parentId: null, name: 'Arsip_Kegiatan', createdAt: now },
+        ];
+
+        const filesMeta = [
+          // bucket-akademik (4 file)
+          { id: 'file_ak_1', bucketId: 'b_akademik', folderId: 'f_ak_1', name: 'daftar_mahasiswa_si.xlsx', size: 24576, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', updatedAt: now },
+          { id: 'file_ak_2', bucketId: 'b_akademik', folderId: 'f_ak_2', name: 'rekap_nilai_semester.xlsx', size: 31744, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', updatedAt: now },
+          { id: 'file_ak_3', bucketId: 'b_akademik', folderId: 'f_ak_3', name: 'krs_gathan_2026.pdf', size: 46080, type: 'application/pdf', updatedAt: now },
+          { id: 'file_ak_4', bucketId: 'b_akademik', folderId: 'f_ak_4', name: 'transkrip_sementara.docx', size: 28672, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', updatedAt: now },
+
+          // bucket-dosen (3 file)
+          { id: 'file_ds_1', bucketId: 'b_dosen', folderId: 'f_ds_1', name: 'direktori_dosen.xlsx', size: 22528, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', updatedAt: now },
+          { id: 'file_ds_2', bucketId: 'b_dosen', folderId: 'f_ds_2', name: 'rps_komputasi_awan.pdf', size: 51200, type: 'application/pdf', updatedAt: now },
+          { id: 'file_ds_3', bucketId: 'b_dosen', folderId: 'f_ds_3', name: 'silabus_pengajaran.docx', size: 34816, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', updatedAt: now },
+
+          // bucket-materi (3 file)
+          { id: 'file_mt_1', bucketId: 'b_materi', folderId: 'f_mt_1', name: 'modul_object_storage.pdf', size: 61440, type: 'application/pdf', updatedAt: now },
+          { id: 'file_mt_2', bucketId: 'b_materi', folderId: 'f_mt_2', name: 'latihan_praktikum_bucket.docx', size: 27648, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', updatedAt: now },
+          { id: 'file_mt_3', bucketId: 'b_materi', folderId: 'f_mt_3', name: 'arsitektur_cloud_storage.jpg', size: 66560, type: 'image/jpeg', updatedAt: now },
+
+          // bucket-administrasi (3 file)
+          { id: 'file_ad_1', bucketId: 'b_administrasi', folderId: 'f_ad_1', name: 'surat_tugas_mengajar.pdf', size: 40960, type: 'application/pdf', updatedAt: now },
+          { id: 'file_ad_2', bucketId: 'b_administrasi', folderId: 'f_ad_2', name: 'jadwal_perkuliahan.xlsx', size: 25600, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', updatedAt: now },
+          { id: 'file_ad_3', bucketId: 'b_administrasi', folderId: 'f_ad_3', name: 'berita_acara_uas.docx', size: 29696, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', updatedAt: now },
+
+          // bucket-arsip (3 file)
+          { id: 'file_ar_1', bucketId: 'b_arsip', folderId: 'f_ar_1', name: 'arsip_proposal_skripsi.pdf', size: 55296, type: 'application/pdf', updatedAt: now },
+          { id: 'file_ar_2', bucketId: 'b_arsip', folderId: 'f_ar_2', name: 'arsip_rekap_nilai_2025.xlsx', size: 33792, type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', updatedAt: now },
+          { id: 'file_ar_3', bucketId: 'b_arsip', folderId: 'f_ar_3', name: 'dokumentasi_kegiatan.jpg', size: 66560, type: 'image/jpeg', updatedAt: now },
+        ];
+
+        const initial = { buckets, folders, filesMeta };
+        localStorage.setItem(META_KEY, JSON.stringify(initial));
+        return initial;
       }
 
       function loadMeta() {
@@ -329,8 +396,11 @@
           const raw = localStorage.getItem(META_KEY);
           if (!raw) return defaultMeta();
           const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.buckets) || parsed.buckets.length === 0) {
+            return defaultMeta();
+          }
           return {
-            buckets: Array.isArray(parsed.buckets) ? parsed.buckets : [],
+            buckets: parsed.buckets,
             folders: Array.isArray(parsed.folders) ? parsed.folders : [],
             filesMeta: Array.isArray(parsed.filesMeta) ? parsed.filesMeta : [],
           };
@@ -627,10 +697,9 @@
           dlBtn.className = 'text-light-primary hover:underline font-medium';
           dlBtn.textContent = 'Unduh';
           dlBtn.onclick = async () => {
-            const blob = await getBlob(file.id);
+            let blob = db ? await getBlob(file.id) : null;
             if (!blob) {
-              alert('Konten file tidak ditemukan di browser ini.');
-              return;
+              blob = createSampleBlob(file.name, file.type);
             }
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -646,7 +715,7 @@
           rmBtn.textContent = 'Hapus';
           rmBtn.onclick = async () => {
             if (!confirm(`Hapus file "${file.name}"?`)) return;
-            await deleteBlob(file.id);
+            if (db) await deleteBlob(file.id);
             state.filesMeta = state.filesMeta.filter((item) => item.id !== file.id);
             saveMeta();
             render();
@@ -742,7 +811,9 @@
         if (!confirm(`Hapus bucket "${bObj ? bObj.name : ''}" beserta seluruh folder dan file di dalamnya?`)) return;
 
         const bFiles = state.filesMeta.filter((f) => f.bucketId === activeBucketId);
-        for (const f of bFiles) await deleteBlob(f.id);
+        if (db) {
+          for (const f of bFiles) await deleteBlob(f.id);
+        }
 
         state.filesMeta = state.filesMeta.filter((f) => f.bucketId !== activeBucketId);
         state.folders = state.folders.filter((fl) => fl.bucketId !== activeBucketId);
@@ -771,7 +842,7 @@
             continue;
           }
           const id = uid();
-          await putBlob(id, file);
+          if (db) await putBlob(id, file);
           state.filesMeta.push({
             id,
             bucketId: activeBucketId,

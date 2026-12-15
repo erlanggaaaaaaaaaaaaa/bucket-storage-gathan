@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bucket Storage — Cloud Simulation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'light-primary': '#0F6D5A',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#005343',
+            'light-on-primary-container': '#9AECD3',
+            'light-secondary': '#47645B',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#E5F2EF',
+            'light-on-secondary-container': '#141E1A',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#F5F7F6',
+            'light-on-background': '#181C1B',
+            'light-surface': '#F5F7F6',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F1F4F1',
+            'light-surface-container': '#EBEFEB',
+            'light-surface-container-high': '#E6E9E6',
+            'light-surface-container-highest': '#E0E3E0',
+            'light-on-surface': '#181C1B',
+            'light-surface-variant': '#DAE5DF',
+            'light-on-surface-variant': '#3F4945',
+            'light-outline': '#6F7975',
+            'light-outline-variant': '#D4DDD8',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          fontFamily: {
+            'display': ['"Red Hat Text"', 'sans-serif'],
+            'headline': ['"Red Hat Text"', 'sans-serif'],
+            'title': ['"Red Hat Text"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <!-- Halaman Login Simulasi -->
+  <div id="login-view" class="min-h-screen flex flex-col items-center justify-center p-6">
+    <main class="w-full max-w-md flex flex-col gap-6">
+      <header class="flex flex-col items-center text-center gap-2">
+        <div class="w-12 h-12 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">cloud_queue</span>
+        </div>
+        <div class="inline-flex items-center justify-center gap-2">
+          <h1 class="font-headline text-2xl font-bold text-light-on-surface">Bucket Storage</h1>
+          <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-xs font-medium">Demo</span>
+        </div>
+        <p class="font-body text-sm text-light-on-surface-variant">
+          Masuk untuk mengakses simulasi Bucket Storage, folder, dan file.
+        </p>
+      </header>
+
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4 shadow-sm">
+        <form id="login-form" class="flex flex-col gap-4">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-sm font-medium text-light-on-surface">Email</span>
+            <input id="login-email" type="email" value="admin@gmail.com" required class="w-full px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary" />
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-sm font-medium text-light-on-surface">Kata sandi</span>
+            <div class="relative flex items-center">
+              <input id="login-password" type="password" value="Admin@12345" required class="w-full pr-10 px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary" />
+              <button id="toggle-pass" type="button" aria-label="Tampilkan kata sandi" class="absolute right-2 w-8 h-8 inline-flex items-center justify-center rounded text-light-on-surface-variant hover:text-light-on-surface">
+                <span id="toggle-pass-icon" class="material-symbols-outlined text-base" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <p id="login-error" hidden role="alert" class="text-xs text-light-error bg-light-error-container px-3 py-2 rounded"></p>
+
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-sm font-semibold hover:bg-light-primary-container transition-colors">
+            <span>Masuk ke Bucket Storage</span>
+            <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+          </button>
+        </form>
+
+        <div class="border-t border-light-outline-variant pt-3 text-xs text-light-on-surface-variant flex flex-col gap-1">
+          <span>Akun simulasi: <span class="font-mono text-light-on-surface">admin@gmail.com</span> / <span class="font-mono text-light-on-surface">Admin@12345</span></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Halaman Dashboard Utama -->
+  <div id="app-view" hidden class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar -->
+    <aside class="w-full lg:w-64 shrink-0 bg-light-surface-container-lowest border-b lg:border-b-0 lg:border-r border-light-outline-variant p-4 flex flex-col justify-between gap-6 lg:min-h-screen">
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <h2 class="font-headline text-xl font-bold text-light-on-surface">Bucket Storage</h2>
+          <span class="px-2 py-0.5 text-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-medium">Publik</span>
+        </div>
+
+        <button id="btn-create-bucket" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-sm font-semibold hover:bg-light-primary-container transition-colors">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+          <span>Buat bucket</span>
+        </button>
+
+        <nav aria-label="Daftar bucket" class="flex flex-col gap-1" id="bucket-list"></nav>
+      </div>
+
+      <footer class="border-t border-light-outline-variant pt-4 flex flex-col gap-3 px-1">
+        <div class="flex flex-col gap-1">
+          <p id="storage-summary" class="font-body text-xs text-light-on-surface-variant tabular-nums">
+            Penyimpanan kosong · 0 bucket
+          </p>
+          <p class="font-mono text-[11px] text-light-on-surface-variant">
+            Format: PDF, DOCX, XLSX, JPG
+          </p>
+        </div>
+
+        <div class="border-t border-light-outline-variant pt-3 flex flex-col gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-light-secondary-container text-light-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">admin_panel_settings</span>
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col">
+              <span class="font-label text-xs font-semibold text-light-on-surface truncate">Admin</span>
+              <span id="active-user-email" class="font-body text-[11px] text-light-on-surface-variant truncate">admin@gmail.com</span>
+            </div>
+          </div>
+
+          <button id="btn-logout" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-surface-container-lowest text-light-error border border-light-outline-variant font-label text-xs font-semibold hover:bg-light-error-container hover:text-light-on-error-container transition-colors">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">logout</span>
+            <span>Logout</span>
+          </button>
+        </div>
+      </footer>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 bg-light-surface p-6 flex flex-col gap-4 min-w-0">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2 min-w-0" id="breadcrumb-area"></div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="relative flex items-center">
+            <span class="sr-only">Cari nama folder atau file</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-base text-light-on-surface-variant absolute left-2.5 pointer-events-none">search</span>
+            <input id="search-input" type="search" placeholder="Cari nama..." class="w-48 sm:w-56 pl-9 pr-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant font-body text-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary" />
+          </label>
+
+          <button id="btn-new-folder" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-sm font-semibold hover:bg-light-surface-container-low transition-colors">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">create_new_folder</span>
+            <span>Folder baru</span>
+          </button>
+
+          <button id="btn-upload-file" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-sm font-semibold hover:bg-light-primary-container transition-colors">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">upload_file</span>
+            <span>Unggah file</span>
+          </button>
+
+          <button id="btn-delete-bucket" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-surface-container-lowest text-light-error border border-light-outline-variant font-label text-sm font-semibold hover:bg-light-error-container hover:text-light-on-error-container transition-colors">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
+            <span>Hapus bucket</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Drag & Drop Zone -->
+      <section id="dropzone" aria-label="Area seret dan lepas file" class="border-2 border-dashed border-light-outline-variant rounded-md bg-light-surface-container-low px-6 py-4 flex flex-wrap items-center justify-center gap-2 text-center cursor-pointer hover:border-light-primary transition-colors">
+        <span class="material-symbols-outlined text-lg text-light-primary" aria-hidden="true">cloud_upload</span>
+        <p class="font-body text-sm text-light-on-surface-variant">
+          Seret file ke sini untuk mengunggah ke <span id="dropzone-path" class="font-semibold text-light-on-surface font-mono text-xs">Belum ada bucket</span>
+        </p>
+        <input id="file-input" type="file" multiple accept=".pdf,.docx,.xlsx,.jpg,.jpeg" class="hidden" />
+      </section>
+
+      <!-- Content Card -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex-1 flex flex-col gap-6">
+        <div id="empty-state" hidden class="flex-1 flex flex-col items-center justify-center py-10 text-center gap-2">
+          <span class="material-symbols-outlined text-4xl text-light-on-surface-variant" aria-hidden="true">folder_open</span>
+          <p id="empty-text" class="font-body text-sm text-light-on-surface-variant">
+            Folder ini kosong. Unggah file atau buat folder baru.
+          </p>
+        </div>
+
+        <div id="folders-section" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-title text-base font-semibold text-light-on-surface">Folder</h3>
+            <span id="folder-count-label" class="font-body text-xs text-light-on-surface-variant tabular-nums"></span>
+          </div>
+          <div id="folders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div id="files-section" class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-title text-base font-semibold text-light-on-surface">File</h3>
+            <span id="file-count-label" class="font-body text-xs text-light-on-surface-variant tabular-nums"></span>
+          </div>
+          <div class="border border-light-outline-variant rounded overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="px-4 py-2.5 font-label text-xs font-medium text-light-on-surface-variant">Nama file</th>
+                  <th class="px-4 py-2.5 font-label text-xs font-medium text-light-on-surface-variant">Ukuran</th>
+                  <th class="px-4 py-2.5 font-label text-xs font-medium text-light-on-surface-variant">Diubah</th>
+                  <th class="px-4 py-2.5 font-label text-xs font-medium text-light-on-surface-variant text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="files-tbody" class="divide-y divide-light-outline-variant bg-light-surface-container-lowest"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-backdrop" hidden class="fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4 shadow-lg">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="modal-title" class="font-headline text-lg font-bold text-light-on-surface">Buat bucket baru</h3>
+        <button id="modal-close" type="button" aria-label="Tutup dialog" class="w-8 h-8 inline-flex items-center justify-center rounded text-light-on-surface-variant hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="modal-form" class="flex flex-col gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span id="modal-label" class="font-label text-sm font-medium text-light-on-surface">Nama bucket</span>
+          <input id="modal-input" type="text" required class="w-full px-3 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary" />
+        </label>
+        <div class="flex items-center justify-end gap-2">
+          <button id="modal-cancel" type="button" class="px-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-sm font-semibold hover:bg-light-surface-container-low">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-sm font-semibold hover:bg-light-primary-container">
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const META_KEY = 'bucket_storage_meta_v1';
+      const SESSION_KEY = 'bucket_storage_logged_in_v1';
+      const ALLOWED_EXT = ['pdf', 'docx', 'xlsx', 'jpg', 'jpeg'];
+
+      let state = loadMeta();
+      let activeBucketId = state.buckets[0]?.id || null;
+      let activeFolderId = null;
+      let db = null;
+
+      function isLoggedIn() {
+        return sessionStorage.getItem(SESSION_KEY) === '1';
+      }
+
+      function syncAuthView() {
+        const authed = isLoggedIn();
+        $('login-view').hidden = authed;
+        $('app-view').hidden = !authed;
+        if (authed) {
+          $('active-user-email').textContent = sessionStorage.getItem('bucket_storage_user_email') || 'admin@gmail.com';
+          render();
+        }
+      }
+
+      $('toggle-pass').onclick = () => {
+        const inp = $('login-password');
+        const ic = $('toggle-pass-icon');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        ic.textContent = inp.type === 'password' ? 'visibility' : 'visibility_off';
+      };
+
+      $('login-form').onsubmit = (e) => {
+        e.preventDefault();
+        const email = $('login-email').value.trim();
+        const pass = $('login-password').value;
+        if (!email || !pass) {
+          $('login-error').hidden = false;
+          $('login-error').textContent = 'Email dan kata sandi wajib diisi.';
+          return;
+        }
+        $('login-error').hidden = true;
+        sessionStorage.setItem(SESSION_KEY, '1');
+        sessionStorage.setItem('bucket_storage_user_email', email);
+        syncAuthView();
+      };
+
+      $('btn-logout').onclick = () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        syncAuthView();
+      };
+
+      function defaultMeta() {
+        return { buckets: [], folders: [], filesMeta: [] };
+      }
+
+      function loadMeta() {
+        try {
+          const raw = localStorage.getItem(META_KEY);
+          if (!raw) return defaultMeta();
+          const parsed = JSON.parse(raw);
+          return {
+            buckets: Array.isArray(parsed.buckets) ? parsed.buckets : [],
+            folders: Array.isArray(parsed.folders) ? parsed.folders : [],
+            filesMeta: Array.isArray(parsed.filesMeta) ? parsed.filesMeta : [],
+          };
+        } catch {
+          return defaultMeta();
+        }
+      }
+
+      function saveMeta() {
+        localStorage.setItem(META_KEY, JSON.stringify(state));
+      }
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open('BucketStorageFilesDB', 1);
+          req.onupgradeneeded = () => {
+            const database = req.result;
+            if (!database.objectStoreNames.contains('blobs')) {
+              database.createObjectStore('blobs', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function putBlob(id, blob) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('blobs', 'readwrite');
+          tx.objectStore('blobs').put({ id, blob });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function getBlob(id) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('blobs', 'readonly');
+          const req = tx.objectStore('blobs').get(id);
+          req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function deleteBlob(id) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('blobs', 'readwrite');
+          tx.objectStore('blobs').delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function uid() {
+        return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function formatDate(iso) {
+        try {
+          return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        } catch {
+          return iso;
+        }
+      }
+
+      function getDescendantFolderIds(rootFolderId) {
+        const result = [rootFolderId];
+        const queue = [rootFolderId];
+        while (queue.length) {
+          const curr = queue.shift();
+          state.folders
+            .filter((f) => f.parentId === curr)
+            .forEach((child) => {
+              result.push(child.id);
+              queue.push(child.id);
+            });
+        }
+        return result;
+      }
+
+      function render() {
+        if (!isLoggedIn()) return;
+
+        const kw = $('search-input').value.trim();
+        const isSearching = kw.length > 0;
+        const lowerKw = kw.toLowerCase();
+
+        const totalBytes = state.filesMeta.reduce((acc, f) => acc + Number(f.size || 0), 0);
+        const totalKB = (totalBytes / 1024).toFixed(1);
+        $('storage-summary').textContent = state.buckets.length
+          ? `${totalKB} KB terpakai di ${state.buckets.length} bucket`
+          : 'Penyimpanan kosong · 0 bucket';
+
+        const nav = $('bucket-list');
+        nav.innerHTML = '';
+
+        state.buckets.forEach((b) => {
+          const folderCount = state.folders.filter((f) => f.bucketId === b.id).length;
+          const fileCount = state.filesMeta.filter((f) => f.bucketId === b.id).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = String(b.id) === String(activeBucketId);
+          btn.className = 'w-full flex items-center justify-between px-3 py-2 rounded text-sm ' +
+            (isActive
+              ? 'bg-light-secondary-container text-light-on-secondary-container font-semibold'
+              : 'text-light-on-surface hover:bg-light-surface-container-low');
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'truncate';
+          labelSpan.textContent = b.name;
+          const countSpan = document.createElement('span');
+          countSpan.className = 'text-xs text-light-on-surface-variant tabular-nums ml-2';
+          countSpan.textContent = folderCount + fileCount;
+          btn.append(labelSpan, countSpan);
+          btn.onclick = () => {
+            activeBucketId = b.id;
+            activeFolderId = null;
+            render();
+          };
+          nav.appendChild(btn);
+        });
+
+        const activeBucket = state.buckets.find((b) => String(b.id) === String(activeBucketId));
+        if (!activeBucket) {
+          activeBucketId = null;
+          activeFolderId = null;
+          $('breadcrumb-area').innerHTML = '<h2 class="font-headline text-lg font-bold text-light-primary">Bucket Storage</h2>';
+          $('folders-section').hidden = true;
+          $('files-section').hidden = true;
+          $('empty-state').hidden = false;
+          $('empty-text').textContent = 'Belum ada bucket. Klik tombol Buat bucket untuk mulai menyimpan file.';
+          $('dropzone-path').textContent = 'Buat bucket terlebih dahulu';
+          $('btn-new-folder').disabled = true;
+          $('btn-upload-file').disabled = true;
+          $('btn-delete-bucket').disabled = true;
+          return;
+        }
+
+        $('btn-new-folder').disabled = false;
+        $('btn-upload-file').disabled = false;
+        $('btn-delete-bucket').disabled = false;
+
+        const currentFolder = activeFolderId
+          ? state.folders.find((f) => String(f.id) === String(activeFolderId) && String(f.bucketId) === String(activeBucket.id)) || null
+          : null;
+
+        const bc = $('breadcrumb-area');
+        bc.innerHTML = '';
+        const rootBtn = document.createElement('button');
+        rootBtn.type = 'button';
+        rootBtn.className = 'font-headline text-lg font-bold text-light-primary hover:underline';
+        rootBtn.textContent = isSearching ? 'Semua Bucket' : activeBucket.name;
+        rootBtn.onclick = () => {
+          activeFolderId = null;
+          if (isSearching) $('search-input').value = '';
+          render();
+        };
+        bc.appendChild(rootBtn);
+
+        if (isSearching) {
+          const sep = document.createElement('span');
+          sep.className = 'text-light-on-surface-variant';
+          sep.textContent = '/';
+          const badge = document.createElement('span');
+          badge.className = 'text-sm text-light-on-surface-variant';
+          badge.textContent = `Pencarian: "${kw}"`;
+          bc.append(sep, badge);
+        } else if (currentFolder) {
+          const sep = document.createElement('span');
+          sep.className = 'text-light-on-surface-variant';
+          sep.textContent = '/';
+          const cur = document.createElement('span');
+          cur.className = 'font-title text-base font-semibold text-light-on-surface truncate';
+          cur.textContent = currentFolder.name;
+          bc.append(sep, cur);
+        }
+
+        $('dropzone-path').textContent = activeBucket.name + (currentFolder ? '/' + currentFolder.name + '/' : '/');
+
+        let folders = [];
+        let files = [];
+
+        if (isSearching) {
+          folders = state.folders.filter((f) => (f.name || '').toLowerCase().includes(lowerKw));
+          files = state.filesMeta.filter((f) => (f.name || '').toLowerCase().includes(lowerKw));
+        } else {
+          const targetParent = currentFolder ? currentFolder.id : null;
+          folders = state.folders.filter(
+            (f) => String(f.bucketId) === String(activeBucket.id) && f.parentId === targetParent
+          );
+          files = state.filesMeta.filter(
+            (f) => String(f.bucketId) === String(activeBucket.id) && f.folderId === targetParent
+          );
+        }
+
+        $('folders-section').hidden = folders.length === 0;
+        $('folder-count-label').textContent = folders.length + ' folder';
+        const fGrid = $('folders-grid');
+        fGrid.innerHTML = '';
+
+        folders.forEach((f) => {
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary transition-colors cursor-pointer flex items-start justify-between gap-2';
+
+          const left = document.createElement('div');
+          left.className = 'min-w-0 flex-1';
+          left.innerHTML = '<span class="material-symbols-outlined text-light-primary text-xl">folder</span><div class="font-title text-sm font-semibold truncate mt-1"></div>';
+          left.querySelector('div').textContent = f.name;
+
+          if (isSearching) {
+            const bObj = state.buckets.find((b) => String(b.id) === String(f.bucketId));
+            const loc = document.createElement('div');
+            loc.className = 'text-xs text-light-on-surface-variant font-mono truncate mt-0.5';
+            loc.textContent = bObj ? bObj.name : '';
+            left.appendChild(loc);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1 shrink-0';
+
+          const renameBtn = document.createElement('button');
+          renameBtn.type = 'button';
+          renameBtn.className = 'px-2 py-1 rounded text-xs font-medium text-light-on-surface-variant hover:text-light-primary hover:bg-light-surface-container-low';
+          renameBtn.textContent = 'Edit';
+          renameBtn.onclick = (e) => {
+            e.stopPropagation();
+            openModal('rename_folder', f);
+          };
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'px-2 py-1 rounded text-xs font-medium text-light-error hover:bg-light-error-container';
+          delBtn.textContent = 'Hapus';
+          delBtn.onclick = async (e) => {
+            e.stopPropagation();
+            if (!confirm(`Hapus folder "${f.name}" beserta isinya?`)) return;
+            const folderIds = getDescendantFolderIds(f.id);
+            const removedFiles = state.filesMeta.filter((file) => folderIds.includes(file.folderId));
+            for (const rf of removedFiles) await deleteBlob(rf.id);
+            state.filesMeta = state.filesMeta.filter((file) => !folderIds.includes(file.folderId));
+            state.folders = state.folders.filter((fld) => !folderIds.includes(fld.id));
+            if (activeFolderId && folderIds.includes(activeFolderId)) activeFolderId = null;
+            saveMeta();
+            render();
+          };
+
+          actions.append(renameBtn, delBtn);
+          card.append(left, actions);
+          card.onclick = () => {
+            activeBucketId = f.bucketId;
+            activeFolderId = f.id;
+            $('search-input').value = '';
+            render();
+          };
+          fGrid.appendChild(card);
+        });
+
+        $('files-section').hidden = files.length === 0;
+        $('file-count-label').textContent = files.length + ' file';
+        const tbody = $('files-tbody');
+        tbody.innerHTML = '';
+
+        files.forEach((file) => {
+          const tr = document.createElement('tr');
+
+          const tdName = document.createElement('td');
+          tdName.className = 'px-4 py-3';
+          const titleEl = document.createElement('div');
+          titleEl.className = 'font-medium text-sm text-light-on-surface';
+          titleEl.textContent = file.name;
+          tdName.appendChild(titleEl);
+
+          if (isSearching) {
+            const bObj = state.buckets.find((b) => String(b.id) === String(file.bucketId));
+            const fObj = state.folders.find((fl) => String(fl.id) === String(file.folderId));
+            const loc = document.createElement('div');
+            loc.className = 'text-xs text-light-on-surface-variant font-mono';
+            loc.textContent = `Lokasi: ${bObj ? bObj.name : '-'}${fObj ? ' / ' + fObj.name : ''}`;
+            tdName.appendChild(loc);
+          }
+
+          const tdSize = document.createElement('td');
+          tdSize.className = 'px-4 py-3 text-sm tabular-nums';
+          tdSize.textContent = (Number(file.size || 0) / 1024).toFixed(1) + ' KB';
+
+          const tdDate = document.createElement('td');
+          tdDate.className = 'px-4 py-3 text-sm tabular-nums';
+          tdDate.textContent = formatDate(file.updatedAt);
+
+          const tdAct = document.createElement('td');
+          tdAct.className = 'px-4 py-3 text-sm text-right space-x-3';
+
+          const dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'text-light-primary hover:underline font-medium';
+          dlBtn.textContent = 'Unduh';
+          dlBtn.onclick = async () => {
+            const blob = await getBlob(file.id);
+            if (!blob) {
+              alert('Konten file tidak ditemukan di browser ini.');
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = file.name;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          };
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'text-light-error hover:underline font-medium';
+          rmBtn.textContent = 'Hapus';
+          rmBtn.onclick = async () => {
+            if (!confirm(`Hapus file "${file.name}"?`)) return;
+            await deleteBlob(file.id);
+            state.filesMeta = state.filesMeta.filter((item) => item.id !== file.id);
+            saveMeta();
+            render();
+          };
+
+          tdAct.append(dlBtn, rmBtn);
+          tr.append(tdName, tdSize, tdDate, tdAct);
+          tbody.appendChild(tr);
+        });
+
+        const empty = folders.length + files.length === 0;
+        $('empty-state').hidden = !empty;
+        if (empty) {
+          $('empty-text').textContent = isSearching
+            ? `Tidak ada folder atau file yang cocok dengan "${kw}".`
+            : 'Folder ini kosong. Unggah file atau buat folder baru.';
+        }
+      }
+
+      function openModal(mode, target = null) {
+        const form = $('modal-form');
+        form.dataset.mode = mode;
+        form.dataset.targetId = target ? target.id : '';
+
+        if (mode === 'bucket') {
+          $('modal-title').textContent = 'Buat bucket baru';
+          $('modal-label').textContent = 'Nama bucket (contoh: bucket-akademik)';
+          $('modal-input').value = '';
+        } else if (mode === 'folder') {
+          $('modal-title').textContent = 'Folder baru';
+          $('modal-label').textContent = 'Nama folder';
+          $('modal-input').value = '';
+        } else if (mode === 'rename_folder') {
+          $('modal-title').textContent = 'Edit nama folder';
+          $('modal-label').textContent = 'Nama folder baru';
+          $('modal-input').value = target ? target.name : '';
+        }
+
+        $('modal-backdrop').hidden = false;
+        $('modal-input').focus();
+      }
+
+      $('btn-create-bucket').onclick = () => openModal('bucket');
+      $('btn-new-folder').onclick = () => {
+        if (activeBucketId) openModal('folder');
+      };
+      $('modal-close').onclick = $('modal-cancel').onclick = () => {
+        $('modal-backdrop').hidden = true;
+      };
+
+      $('modal-form').onsubmit = (e) => {
+        e.preventDefault();
+        const mode = e.currentTarget.dataset.mode;
+        const targetId = e.currentTarget.dataset.targetId;
+        const val = $('modal-input').value.trim();
+        if (!val) return;
+
+        if (mode === 'bucket') {
+          if (!/^[a-zA-Z0-9_-]{3,100}$/.test(val)) {
+            alert('Nama bucket minimal 3 karakter, hanya boleh huruf, angka, tanda hubung (-), atau underscore (_).');
+            return;
+          }
+          if (state.buckets.some((b) => b.name.toLowerCase() === val.toLowerCase())) {
+            alert('Nama bucket sudah ada.');
+            return;
+          }
+          const newB = { id: uid(), name: val, createdAt: new Date().toISOString() };
+          state.buckets.push(newB);
+          activeBucketId = newB.id;
+          activeFolderId = null;
+        } else if (mode === 'folder') {
+          if (!activeBucketId) return;
+          state.folders.push({
+            id: uid(),
+            bucketId: activeBucketId,
+            parentId: activeFolderId || null,
+            name: val,
+            createdAt: new Date().toISOString(),
+          });
+        } else if (mode === 'rename_folder') {
+          const fld = state.folders.find((f) => f.id === targetId);
+          if (fld) fld.name = val;
+        }
+
+        saveMeta();
+        $('modal-backdrop').hidden = true;
+        render();
+      };
+
+      $('btn-delete-bucket').onclick = async () => {
+        if (!activeBucketId) return;
+        const bObj = state.buckets.find((b) => b.id === activeBucketId);
+        if (!confirm(`Hapus bucket "${bObj ? bObj.name : ''}" beserta seluruh folder dan file di dalamnya?`)) return;
+
+        const bFiles = state.filesMeta.filter((f) => f.bucketId === activeBucketId);
+        for (const f of bFiles) await deleteBlob(f.id);
+
+        state.filesMeta = state.filesMeta.filter((f) => f.bucketId !== activeBucketId);
+        state.folders = state.folders.filter((fl) => fl.bucketId !== activeBucketId);
+        state.buckets = state.buckets.filter((b) => b.id !== activeBucketId);
+        activeBucketId = state.buckets[0]?.id || null;
+        activeFolderId = null;
+        saveMeta();
+        render();
+      };
+
+      async function handleUploadFiles(fileList) {
+        if (!activeBucketId) {
+          alert('Buat bucket terlebih dahulu sebelum mengunggah file.');
+          return;
+        }
+        const arr = Array.from(fileList || []);
+        if (!arr.length) return;
+
+        let uploaded = 0;
+        let rejected = 0;
+
+        for (const file of arr) {
+          const ext = (file.name.split('.').pop() || '').toLowerCase();
+          if (!ALLOWED_EXT.includes(ext)) {
+            rejected++;
+            continue;
+          }
+          const id = uid();
+          await putBlob(id, file);
+          state.filesMeta.push({
+            id,
+            bucketId: activeBucketId,
+            folderId: activeFolderId || null,
+            name: file.name,
+            size: file.size,
+            type: file.type || 'application/octet-stream',
+            updatedAt: new Date().toISOString(),
+          });
+          uploaded++;
+        }
+
+        saveMeta();
+        render();
+
+        if (rejected > 0) {
+          alert(`${uploaded} file berhasil diunggah. ${rejected} file dilewati karena formatnya bukan PDF, DOCX, XLSX, atau JPG.`);
+        } else if (uploaded > 0) {
+          alert(`${uploaded} file berhasil diunggah.`);
+        }
+      }
+
+      $('btn-upload-file').onclick = () => {
+        if (!activeBucketId) {
+          alert('Buat bucket terlebih dahulu.');
+          return;
+        }
+        $('file-input').click();
+      };
+
+      $('file-input').onchange = async (e) => {
+        await handleUploadFiles(e.target.files);
+        e.target.value = '';
+      };
+
+      const dz = $('dropzone');
+      dz.onclick = (e) => {
+        if (e.target === $('file-input')) return;
+        if (!activeBucketId) {
+          alert('Buat bucket terlebih dahulu.');
+          return;
+        }
+        $('file-input').click();
+      };
+      dz.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dz.classList.add('border-light-primary', 'bg-light-secondary-container/40');
+      });
+      dz.addEventListener('dragleave', () => {
+        dz.classList.remove('border-light-primary', 'bg-light-secondary-container/40');
+      });
+      dz.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        dz.classList.remove('border-light-primary', 'bg-light-secondary-container/40');
+        await handleUploadFiles(e.dataTransfer ? e.dataTransfer.files : []);
+      });
+
+      $('search-input').addEventListener('input', render);
+      $('search-input').addEventListener('search', render);
+
+      openDB().then((database) => {
+        db = database;
+        syncAuthView();
+      }).catch(() => {
+        syncAuthView();
+      });
+    })();
+  </script>
+</body>
+</html>
